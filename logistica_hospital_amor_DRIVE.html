@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rota Logística — Hospital de Amor Interestadual Lagarto-SE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- Google Identity Services -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<style>
+  :root {
+    --blue-900:#0A2F5A;--blue-800:#0C3D73;--blue-700:#0F5298;
+    --blue-600:#1A6BBF;--blue-500:#2680D9;--blue-200:#B8D8F5;
+    --blue-100:#D9ECFF;--blue-50:#EEF6FF;
+    --red-600:#B91C1C;--red-100:#FEE2E2;
+    --gray-900:#111827;--gray-700:#374151;--gray-500:#6B7280;
+    --gray-400:#9CA3AF;--gray-300:#D1D5DB;--gray-100:#F3F4F6;
+    --gray-50:#F9FAFB;--white:#FFFFFF;
+    --font-body:'DM Sans',sans-serif;--font-mono:'DM Mono',monospace;
+    --radius-sm:6px;--radius-md:10px;--radius-lg:16px;
+    --shadow-sm:0 1px 3px rgba(0,0,0,0.08);--shadow-md:0 4px 12px rgba(0,0,0,0.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-body);background:var(--gray-100);color:var(--gray-900);min-height:100vh;padding:24px 16px}
+
+  /* LOGIN */
+  #login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;position:fixed;inset:0;background:linear-gradient(135deg,var(--blue-900) 0%,var(--blue-700) 60%,var(--blue-500) 100%);z-index:1000}
+  .login-card{background:var(--white);border-radius:20px;padding:44px 40px;max-width:400px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.25)}
+  .login-logo{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--blue-700),var(--blue-500));display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+  .login-logo i{font-size:32px;color:#fff}
+  .login-card h2{font-size:18px;font-weight:700;color:var(--gray-900);line-height:1.3}
+  .login-card p{font-size:13px;color:var(--gray-500);margin:8px 0 28px;line-height:1.5}
+  .google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px 20px;border-radius:var(--radius-sm);border:1.5px solid var(--gray-300);background:var(--white);font-size:14px;font-weight:600;color:var(--gray-700);cursor:pointer;font-family:var(--font-body);transition:background .15s,box-shadow .15s}
+  .google-btn:hover{background:var(--gray-50);box-shadow:var(--shadow-sm)}
+  .google-btn svg{width:20px;height:20px;flex-shrink:0}
+  .login-note{font-size:11px;color:var(--gray-400);margin-top:16px;line-height:1.5}
+
+  /* SYNC BAR */
+  #sync-bar{max-width:1100px;margin:0 auto 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .user-chip{display:flex;align-items:center;gap:8px;background:var(--white);border:1px solid var(--gray-300);border-radius:20px;padding:6px 12px;font-size:12.5px;font-weight:500;color:var(--gray-700)}
+  .user-avatar{width:26px;height:26px;border-radius:50%;background:var(--blue-200);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--blue-800);overflow:hidden}
+  .user-avatar img{width:100%;height:100%;object-fit:cover}
+  .sync-status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray-500)}
+  .sync-dot{width:8px;height:8px;border-radius:50%;background:var(--gray-400);flex-shrink:0}
+  .sync-dot.saved{background:#22C55E}
+  .sync-dot.saving{background:#F59E0B;animation:pulse 1s infinite}
+  .sync-dot.error{background:var(--red-600)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .sync-actions{display:flex;gap:8px;align-items:center}
+  .sync-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius-sm);border:1px solid var(--gray-300);background:var(--white);font-size:12px;font-weight:500;color:var(--gray-700);cursor:pointer;font-family:var(--font-body);transition:background .15s}
+  .sync-btn:hover{background:var(--gray-100)}
+  .sync-btn.primary{background:var(--blue-700);color:#fff;border-color:var(--blue-700)}
+  .sync-btn.primary:hover{background:var(--blue-800)}
+  .sync-btn.danger{color:var(--red-600);border-color:#FCA5A5}
+  .sync-btn.danger:hover{background:var(--red-100)}
+
+  /* PAGE */
+  .page{max-width:1100px;margin:0 auto;background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);overflow:hidden}
+  .header{background:linear-gradient(135deg,var(--blue-900) 0%,var(--blue-700) 60%,var(--blue-500) 100%);padding:28px 32px 24px;display:flex;align-items:center;gap:20px;position:relative;overflow:hidden}
+  .header::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+  .logo-wrap{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;backdrop-filter:blur(4px)}
+  .logo-wrap i{font-size:26px;color:#fff}
+  .header-info{flex:1}
+  .header-info h1{font-size:18px;font-weight:700;color:#fff;letter-spacing:-.3px;line-height:1.2}
+  .header-info p{font-size:12.5px;color:rgba(255,255,255,.75);margin-top:4px}
+  .header-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;color:#fff;display:flex;align-items:center;gap:6px;backdrop-filter:blur(4px)}
+  .meta-section{padding:20px 32px;background:var(--blue-50);border-bottom:1px solid var(--blue-100);display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .meta-field{display:flex;flex-direction:column;gap:5px}
+  .meta-field label{font-size:10.5px;font-weight:600;color:var(--blue-700);text-transform:uppercase;letter-spacing:.07em}
+  .meta-field input,.meta-field select{background:var(--white);border:1px solid var(--blue-200);border-radius:var(--radius-sm);padding:7px 10px;font-size:13px;font-weight:500;color:var(--gray-900);font-family:var(--font-body);outline:none;width:100%;transition:border-color .15s}
+  .meta-field input:focus,.meta-field select:focus{border-color:var(--blue-600);box-shadow:0 0 0 3px rgba(26,107,191,.12)}
+  .body-section{padding:24px 32px 32px}
+  .section-label{font-size:10.5px;font-weight:700;color:var(--blue-700);text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--blue-100)}
+  .stop-card{border:1px solid var(--gray-300);border-radius:var(--radius-md);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow-sm);transition:box-shadow .15s}
+  .stop-card:hover{box-shadow:var(--shadow-md)}
+  .stop-header{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--gray-300);background:var(--gray-50);cursor:pointer;user-select:none}
+  .stop-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+  .c1{background:#DCFCE7;color:#166534}.c2{background:#FEF9C3;color:#713F12}.c3{background:#FEE2E2;color:#991B1B}.c4{background:#EDE9FE;color:#4C1D95}.c5{background:#FFEDD5;color:#9A3412}.c6{background:#D1FAE5;color:#065F46}
+  .stop-meta-inline{display:flex;align-items:center;gap:14px;flex:1;flex-wrap:wrap}
+  .stop-time-wrap{display:flex;align-items:center;gap:6px}
+  .stop-time-wrap i{font-size:14px;color:var(--blue-600)}
+  .stop-time{font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--blue-700);background:var(--blue-50);border:1px solid var(--blue-200);border-radius:var(--radius-sm);padding:3px 8px;width:68px;text-align:center;outline:none;transition:border-color .15s}
+  .stop-time:focus{border-color:var(--blue-600)}
+  .stop-city{font-size:14px;font-weight:600;color:var(--gray-900);flex:1;min-width:140px;border:none;background:transparent;outline:none;font-family:var(--font-body)}
+  .stop-city::placeholder{color:var(--gray-500);font-weight:400;font-style:italic}
+  .stop-city:focus{border-bottom:1.5px dashed var(--blue-500)}
+  .stop-status{font-size:12px;font-family:var(--font-body);border:1px solid var(--gray-300);border-radius:20px;padding:3px 10px;background:var(--white);outline:none;cursor:pointer}
+  .toggle-btn{background:none;border:none;cursor:pointer;color:var(--gray-500);font-size:14px;padding:2px;display:flex;align-items:center;transition:color .15s,transform .2s}
+  .toggle-btn.open{transform:rotate(180deg);color:var(--blue-600)}
+  .stop-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+  .stop-body.hidden{display:none}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field-row.single{grid-template-columns:1fr}
+  .field{display:flex;flex-direction:column;gap:4px}
+  .field label{font-size:10.5px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.07em}
+  .field input,.field textarea{border:1px solid var(--gray-300);border-radius:var(--radius-sm);padding:7px 10px;font-size:13px;color:var(--gray-900);font-family:var(--font-body);outline:none;background:var(--white);transition:border-color .15s}
+  .field input:focus,.field textarea:focus{border-color:var(--blue-600);box-shadow:0 0 0 3px rgba(26,107,191,.10)}
+  .patient-label{font-size:10.5px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .add-patient-btn{background:none;border:1px dashed #4096d8;border-radius:var(--radius-sm);padding:3px 10px;font-size:11px;font-weight:600;color:var(--blue-600);cursor:pointer;font-family:var(--font-body);display:flex;align-items:center;gap:4px;transition:background .15s}
+  .add-patient-btn:hover{background:var(--blue-50)}
+  .patient-table-wrap{border:1px solid var(--gray-300);border-radius:var(--radius-sm);overflow:hidden}
+  .patient-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .patient-table thead tr{background:var(--gray-900)}
+  .patient-table thead th{padding:8px 10px;text-align:left;font-size:10.5px;font-weight:600;color:var(--gray-300);text-transform:uppercase;letter-spacing:.07em}
+  .patient-table tbody tr:nth-child(even){background:var(--gray-50)}
+  .patient-table tbody tr:hover{background:var(--blue-50)}
+  .patient-table td{padding:7px 10px;border-top:1px solid var(--gray-300);vertical-align:middle}
+  .patient-table input{border:none;background:transparent;font-size:12.5px;color:var(--gray-900);width:100%;outline:none;font-family:var(--font-body)}
+  .patient-table input:focus{border-bottom:1.5px dashed var(--blue-500)}
+  .patient-table input.cpf{font-family:var(--font-mono);font-size:12px;letter-spacing:.04em}
+  .del-patient{background:none;border:none;cursor:pointer;color:var(--gray-500);font-size:14px;padding:2px 4px;border-radius:4px}
+  .del-patient:hover{color:var(--red-600);background:var(--red-100)}
+  .remove-stop-btn{background:none;border:none;cursor:pointer;color:var(--gray-400);font-size:14px;padding:3px;border-radius:4px;transition:color .15s,background .15s}
+  .remove-stop-btn:hover{color:var(--red-600);background:var(--red-100)}
+  .add-stop-btn{display:flex;align-items:center;gap:8px;background:var(--blue-50);border:1.5px dashed #7ab9e8;border-radius:var(--radius-md);padding:11px 16px;font-size:13px;font-weight:600;color:var(--blue-700);cursor:pointer;font-family:var(--font-body);width:100%;justify-content:center;transition:background .15s;margin-top:2px}
+  .add-stop-btn:hover{background:var(--blue-100)}
+  .totals-bar{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+  .total-chip{background:var(--blue-50);border:1px solid var(--blue-200);border-radius:20px;padding:6px 14px;font-size:12.5px;font-weight:500;color:var(--blue-800);display:flex;align-items:center;gap:6px}
+  .obs-wrap{background:var(--gray-50);border:1px solid var(--gray-300);border-radius:var(--radius-md);padding:14px;margin-top:24px}
+  .obs-wrap textarea{width:100%;border:none;background:transparent;font-size:13px;color:var(--gray-900);font-family:var(--font-body);resize:vertical;min-height:70px;outline:none;line-height:1.65}
+  .obs-wrap textarea::placeholder{color:var(--gray-500);font-style:italic}
+  .footer-actions{padding:18px 32px;background:var(--gray-50);border-top:1px solid var(--gray-300);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-body);border:1px solid var(--gray-300);background:var(--white);color:var(--gray-700);transition:background .15s}
+  .btn:hover{background:var(--gray-100)}
+  .btn-primary{background:var(--blue-700);color:var(--white);border-color:var(--blue-700)}
+  .btn-primary:hover{background:var(--blue-800)}
+  .btn-danger{border-color:#FCA5A5;color:var(--red-600)}
+  .btn-danger:hover{background:var(--red-100)}
+
+  #toast{position:fixed;bottom:24px;right:24px;z-index:9999;background:var(--gray-900);color:#fff;border-radius:var(--radius-sm);padding:12px 18px;font-size:13px;font-weight:500;font-family:var(--font-body);box-shadow:var(--shadow-md);opacity:0;transition:opacity .3s;pointer-events:none;display:flex;align-items:center;gap:8px}
+  #toast.show{opacity:1}
+
+  @media print{
+    body{background:white;padding:0}
+    .page{box-shadow:none;border-radius:0}
+    #sync-bar,.footer-actions,.add-stop-btn,.add-patient-btn,.del-patient,.remove-stop-btn,.toggle-btn{display:none!important}
+    .stop-body.hidden{display:flex!important}
+
+    /* Evita que o cabeçalho fique sozinho em uma página */
+    .header{page-break-after:avoid;break-after:avoid}
+    .meta-section{page-break-before:avoid;break-before:avoid;page-break-inside:avoid;break-inside:avoid}
+
+    /* Corrige nome do paciente cortado na impressão */
+    .patient-table input{
+      white-space:normal!important;
+      overflow:visible!important;
+      word-break:break-word!important;
+      text-overflow:clip!important;
+    }
+    .patient-table td{
+      word-break:break-word;
+      overflow-wrap:break-word;
+      white-space:normal;
+    }
+    /* Garante que a coluna de nome tenha espaço suficiente */
+    .patient-table th:nth-child(2),
+    .patient-table td:nth-child(2){
+      min-width:220px;
+      max-width:none;
+      width:auto;
+    }
+  }
+  @media(max-width:640px){
+    .header{padding:20px 18px;flex-wrap:wrap}
+    .meta-section,.body-section,.footer-actions{padding-left:18px;padding-right:18px}
+    .field-row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+
+
+<!-- TELA DE LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo"><i class="ti ti-heart-plus"></i></div>
+    <h2>Rota Logística<br>Hospital de Amor — Lagarto-SE</h2>
+    <p>Entre com sua conta Google para sincronizar os dados da rota no Google Drive automaticamente.</p>
+    <button class="google-btn" id="login-btn" onclick="iniciarLogin()">
+      <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6.5 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 16.1 18.9 13 24 13c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6.5 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.3 35.2 26.8 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.3 5.6l6.2 5.2C36.9 36.2 44 31 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+      Entrar com Google
+    </button>
+    <p class="login-note">Os dados serão salvos em um arquivo JSON na pasta<br><strong>Hospital Amor — Logística</strong> no seu Google Drive.</p>
+  </div>
+</div>
+
+<!-- SYNC BAR -->
+<div id="sync-bar" style="display:none">
+  <div class="user-chip">
+    <div class="user-avatar" id="user-avatar-wrap"><i class="ti ti-building-hospital" style="font-size:14px;color:var(--blue-700)"></i></div>
+    <span id="user-name-label">Carregando...</span>
+  </div>
+  <div class="sync-status">
+    <div class="sync-dot saved" id="sync-dot"></div>
+    <span id="sync-label">Conectando ao Drive...</span>
+  </div>
+  <div class="sync-actions">
+    <button class="sync-btn primary" onclick="saveNow()"><i class="ti ti-device-floppy" style="font-size:13px"></i> Salvar</button>
+    <button class="sync-btn" onclick="exportPDF()" style="background:#1A6BBF;color:#fff;border-color:#1A6BBF"><i class="ti ti-file-type-pdf" style="font-size:13px"></i> Salvar PDF</button>
+    <button class="sync-btn" onclick="printPage()"><i class="ti ti-printer" style="font-size:13px"></i> Imprimir</button>
+    <button class="sync-btn" onclick="copyData()"><i class="ti ti-copy" style="font-size:13px"></i> Copiar</button>
+    <button class="sync-btn danger" onclick="logout()" title="Sair da conta"><i class="ti ti-logout" style="font-size:13px"></i> Sair</button>
+  </div>
+</div>
+
+<!-- MAIN PAGE -->
+<div class="page" id="main-page">
+  <div class="header">
+    <div class="logo-wrap"><i class="ti ti-heart-plus"></i></div>
+    <div class="header-info">
+      <h1>Hospital de Amor Interestadual — Lagarto-SE</h1>
+      <p>Planilha de controle de rota logística de pacientes</p>
+    </div>
+    <div class="header-badge"><i class="ti ti-route" style="font-size:13px"></i> <span id="badge-label">Rota 01</span></div>
+  </div>
+
+  <div class="meta-section">
+    <div class="meta-field"><label>Data</label><input type="date" id="meta-data" oninput="scheduleSave()" /></div>
+    <div class="meta-field"><label>Rota / Número</label><input type="text" id="meta-rota" placeholder="Ex: Rota 01" oninput="document.getElementById('badge-label').textContent=this.value||'Rota 01';scheduleSave()" /></div>
+    <div class="meta-field"><label>Motorista</label><input type="text" id="meta-motorista" placeholder="Nome completo do motorista" oninput="scheduleSave()" /></div>
+    <div class="meta-field"><label>Veículo / Placa</label><input type="text" id="meta-veiculo" placeholder="Ex: Ônibus — ABC-1234" oninput="scheduleSave()" /></div>
+    <div class="meta-field"><label>Capacidade</label><input type="text" id="meta-cap" placeholder="Ex: 40 passageiros" oninput="scheduleSave()" /></div>
+    <div class="meta-field"><label>Responsável</label><input type="text" id="meta-resp" placeholder="Nome do responsável" oninput="scheduleSave()" /></div>
+  </div>
+
+  <div class="body-section">
+    <div class="section-label"><i class="ti ti-map-pin" style="font-size:14px"></i> Pontos de parada</div>
+    <div id="stop-list"></div>
+    <button class="add-stop-btn" onclick="addStop()"><i class="ti ti-plus" style="font-size:16px"></i> Adicionar ponto de parada</button>
+    <div class="totals-bar">
+      <div class="total-chip"><i class="ti ti-map-pins" style="font-size:14px"></i> Paradas: <strong id="total-stops">0</strong></div>
+      <div class="total-chip"><i class="ti ti-users" style="font-size:14px"></i> Total de pacientes: <strong id="total-patients">0</strong></div>
+    </div>
+    <div class="obs-wrap">
+      <div style="font-size:10.5px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
+        <i class="ti ti-notes" style="font-size:14px"></i> Observações gerais da rota
+      </div>
+      <textarea id="obs-geral" placeholder="Anote aqui informações gerais sobre a rota, intercorrências, horários alterados, etc." oninput="scheduleSave()"></textarea>
+    </div>
+  </div>
+
+  <div class="footer-actions">
+    <button class="btn btn-primary" onclick="saveNow()"><i class="ti ti-device-floppy" style="font-size:15px"></i> Salvar</button>
+    <button class="btn" onclick="exportPDF()" style="background:#1A6BBF;color:#fff;border-color:#1A6BBF"><i class="ti ti-file-type-pdf" style="font-size:15px"></i> Salvar como PDF</button>
+    <button class="btn" onclick="printPage()"><i class="ti ti-printer" style="font-size:15px"></i> Imprimir / PDF</button>
+    <button class="btn" onclick="copyData()"><i class="ti ti-copy" style="font-size:15px"></i> Copiar dados</button>
+    <button class="btn btn-danger" onclick="clearAll()"><i class="ti ti-refresh" style="font-size:15px"></i> Limpar tudo</button>
+  </div>
+</div>
+
+<div id="toast"><i class="ti ti-circle-check" id="toast-icon" style="font-size:16px;color:#4ADE80"></i> <span id="toast-msg"></span></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  CONFIGURAÇÃO GOOGLE OAUTH + DRIVE
+// ══════════════════════════════════════════════
+const CLIENT_ID    = '739600887965-sp9jpto08hmm4locps60h8k930e8vfs3.apps.googleusercontent.com';
+const SCOPES       = 'https://www.googleapis.com/auth/drive.file profile email';
+const DRIVE_FOLDER = 'Hospital Amor — Logística';
+const DRIVE_FILE   = 'rota_logistica_hospital_amor.json';
+const LOCAL_KEY    = 'rota_logistica_hospital_amor';
+
+let accessToken  = null;
+let driveFileId  = null;
+let saveTimer    = null;
+let userInfo     = null;
+
+// ── LOGIN ──
+function iniciarLogin() {
+  const btn = document.getElementById('login-btn');
+  btn.textContent = 'Aguarde...';
+  btn.disabled = true;
+
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: SCOPES,
+    callback: async (resp) => {
+      if (resp.error) {
+        btn.textContent = 'Erro — tente novamente';
+        btn.disabled = false;
+        alert('Erro ao fazer login: ' + resp.error);
+        return;
+      }
+      accessToken = resp.access_token;
+      await carregarPerfil();
+      mostrarApp();
+      await inicializarDrive();
+    }
+  });
+  client.requestAccessToken({ prompt: 'consent' });
+}
+
+async function carregarPerfil() {
+  try {
+    const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: 'Bearer ' + accessToken }
+    });
+    userInfo = await r.json();
+    document.getElementById('user-name-label').textContent = userInfo.name || userInfo.email;
+    const av = document.getElementById('user-avatar-wrap');
+    if (userInfo.picture) {
+      av.innerHTML = `<img src="${userInfo.picture}" alt="avatar">`;
+    } else {
+      av.innerHTML = `<span>${(userInfo.name||'U')[0].toUpperCase()}</span>`;
+    }
+  } catch(e) {
+    document.getElementById('user-name-label').textContent = 'Usuário Google';
+  }
+}
+
+function mostrarApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('sync-bar').style.display     = 'flex';
+  document.getElementById('main-page').style.display    = 'block';
+}
+
+function logout() {
+  if (!confirm('Deseja sair da conta Google?')) return;
+  google.accounts.oauth2.revoke(accessToken, () => {});
+  accessToken = null; driveFileId = null; userInfo = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('sync-bar').style.display     = 'none';
+  document.getElementById('main-page').style.display    = 'none';
+  const btn = document.getElementById('login-btn');
+  btn.innerHTML = `<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6.5 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 16.1 18.9 13 24 13c3.1 0 5.8 1.1 7.9 3l5.7-5.7C34.1 6.5 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.3 35.2 26.8 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.3 5.6l6.2 5.2C36.9 36.2 44 31 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Entrar com Google`;
+  btn.disabled = false;
+}
+
+// ══════════════════════════════════════════════
+//  GOOGLE DRIVE — PASTA E ARQUIVO
+// ══════════════════════════════════════════════
+async function driveReq(url, options={}) {
+  const resp = await fetch(url, {
+    ...options,
+    headers: {
+      'Authorization': 'Bearer ' + accessToken,
+      'Content-Type': 'application/json',
+      ...(options.headers||{})
+    }
+  });
+  return resp;
+}
+
+async function encontrarOuCriarPasta() {
+  // Procurar pasta existente
+  const q  = encodeURIComponent(`name='${DRIVE_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const r  = await driveReq(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
+  const d  = await r.json();
+  if (d.files && d.files.length > 0) return d.files[0].id;
+  // Criar pasta
+  const rc = await driveReq('https://www.googleapis.com/drive/v3/files', {
+    method: 'POST',
+    body: JSON.stringify({ name: DRIVE_FOLDER, mimeType: 'application/vnd.google-apps.folder' })
+  });
+  const dc = await rc.json();
+  return dc.id;
+}
+
+async function encontrarArquivo(folderId) {
+  const q = encodeURIComponent(`name='${DRIVE_FILE}' and '${folderId}' in parents and trashed=false`);
+  const r = await driveReq(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
+  const d = await r.json();
+  return (d.files && d.files.length > 0) ? d.files[0].id : null;
+}
+
+async function criarArquivoDrive(folderId, conteudo) {
+  const meta = { name: DRIVE_FILE, parents: [folderId], mimeType: 'application/json' };
+  const body = new FormData();
+  body.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+  body.append('file',     new Blob([conteudo],              { type: 'application/json' }));
+  const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + accessToken },
+    body
+  });
+  const d = await r.json();
+  return d.id;
+}
+
+async function atualizarArquivoDrive(fileId, conteudo) {
+  await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: conteudo
+  });
+}
+
+async function lerArquivoDrive(fileId) {
+  const r = await driveReq(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
+  return await r.json();
+}
+
+// ── INICIALIZAR DRIVE ──
+async function inicializarDrive() {
+  setSyncStatus('saving', 'Conectando ao Drive...');
+  try {
+    const folderId = await encontrarOuCriarPasta();
+    driveFileId    = await encontrarArquivo(folderId);
+
+    if (driveFileId) {
+      // Carregar dados existentes do Drive
+      setSyncStatus('saving', 'Carregando dados do Drive...');
+      const data = await lerArquivoDrive(driveFileId);
+      restoreData(data);
+      setSyncStatus('saved', 'Sincronizado com Drive ✓  ' + new Date().toLocaleTimeString('pt-BR'));
+      showToast('Dados carregados do Google Drive ✓');
+    } else {
+      // Primeiro uso — criar arquivo no Drive com dados locais ou padrão
+      setSyncStatus('saving', 'Criando arquivo no Drive...');
+      const localRaw = localStorage.getItem(LOCAL_KEY);
+      let initialData;
+      if (localRaw) {
+        initialData = JSON.parse(localRaw);
+        restoreData(initialData);
+      } else {
+        initDefault();
+        initialData = collectData();
+      }
+      driveFileId = await criarArquivoDrive(folderId, JSON.stringify(initialData, null, 2));
+      setSyncStatus('saved', 'Arquivo criado no Drive ✓');
+      showToast('Arquivo criado na pasta "' + DRIVE_FOLDER + '" no Drive ✓');
+    }
+    updateTotals();
+  } catch(e) {
+    setSyncStatus('error', 'Erro ao conectar ao Drive');
+    showToast('Erro ao acessar o Drive. Salvando localmente.', true);
+    loadLocal();
+  }
+}
+
+// ══════════════════════════════════════════════
+//  SAVE / LOAD
+// ══════════════════════════════════════════════
+async function saveNow() {
+  setSyncStatus('saving', 'Salvando...');
+  const data    = collectData();
+  const conteudo = JSON.stringify(data, null, 2);
+  // Sempre salva localmente também
+  try { localStorage.setItem(LOCAL_KEY, conteudo); } catch(e) {}
+
+  if (accessToken && driveFileId) {
+    try {
+      await atualizarArquivoDrive(driveFileId, conteudo);
+      setSyncStatus('saved', 'Salvo no Drive ✓  ' + new Date().toLocaleTimeString('pt-BR'));
+      showToast('Dados salvos no Google Drive ✓');
+    } catch(e) {
+      setSyncStatus('error', 'Erro ao salvar no Drive');
+      showToast('Erro ao salvar no Drive. Dados salvos localmente.', true);
+    }
+  } else {
+    setSyncStatus('saved', 'Salvo localmente ✓  ' + new Date().toLocaleTimeString('pt-BR'));
+    showToast('Dados salvos com sucesso');
+  }
+}
+
+function scheduleSave() {
+  setSyncStatus('saving', 'Alterações pendentes...');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 2500);
+}
+
+function setSyncStatus(state, label) {
+  const dot = document.getElementById('sync-dot');
+  if (dot) { dot.className = 'sync-dot ' + state; }
+  const lbl = document.getElementById('sync-label');
+  if (lbl) { lbl.textContent = label; }
+}
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(LOCAL_KEY);
+    if (raw) { restoreData(JSON.parse(raw)); setSyncStatus('saved', 'Dados locais carregados'); }
+    else     { initDefault(); setSyncStatus('saved', 'Pronto'); }
+  } catch(e) { initDefault(); }
+}
+
+// ── PDF EXPORT ──
+function exportPDF() {
+  document.querySelectorAll('.stop-body').forEach(b => b.classList.remove('hidden'));
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.add('open'));
+  const toHide = document.querySelectorAll('#sync-bar, .footer-actions, .add-stop-btn, .add-patient-btn, .del-patient, .remove-stop-btn, .toggle-btn');
+  toHide.forEach(el => { el.style.display = 'none'; });
+  const meta    = document.getElementById('meta-data').value || new Date().toISOString().slice(0,10);
+  const rota    = document.getElementById('meta-rota').value || 'Rota';
+  const nomeArq = 'rota_hospital_amor_' + rota.replace(/\s+/g,'_') + '_' + meta.replace(/-/g,'') + '.pdf';
+  const element = document.getElementById('main-page');
+  const opt = {
+    margin:      [8, 6, 8, 6],
+    filename:    nomeArq,
+    image:       { type: 'jpeg', quality: 0.97 },
+    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+    jsPDF:       { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak:   { mode: ['avoid-all', 'css', 'legacy'] }
+  };
+  showToast('Gerando PDF, aguarde...');
+  html2pdf().set(opt).from(element).save().then(() => {
+    showToast('PDF salvo com sucesso!');
+  }).catch(() => {
+    showToast('Erro ao gerar PDF. Tente imprimir como PDF.', true);
+  }).finally(() => {
+    toHide.forEach(el => { el.style.display = ''; });
+  });
+}
+
+// ── EXPORT / IMPORT JSON ──
+function exportJSON() {
+  const data = collectData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = `rota_hospital_amor_${(data.meta?.data||'').replace(/-/g,'')||'backup'}.json`; a.click();
+  URL.revokeObjectURL(url);
+  showToast('Arquivo exportado com sucesso');
+}
+
+function importJSON() { document.getElementById('import-input').click(); }
+
+function handleImport(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!confirm('Substituir os dados atuais pelos dados do arquivo importado?')) return;
+      restoreData(data); scheduleSave();
+      showToast('Dados importados com sucesso');
+    } catch(err) { showToast('Arquivo inválido.', true); }
+  };
+  reader.readAsText(file); e.target.value = '';
+}
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded', () => {
+  // Esconder app até login
+  document.getElementById('main-page').style.display = 'none';
+  updateTotals();
+});
+
+// ── DATA ──
+function collectData() {
+  const meta = {
+    data:        document.getElementById('meta-data').value,
+    rota:        document.getElementById('meta-rota').value,
+    motorista:   document.getElementById('meta-motorista').value,
+    veiculo:     document.getElementById('meta-veiculo').value,
+    capacidade:  document.getElementById('meta-cap').value,
+    responsavel: document.getElementById('meta-resp').value,
+    obsGeral:    document.getElementById('obs-geral').value,
+  };
+  const stopsData = [];
+  document.querySelectorAll('.stop-card').forEach(card => {
+    const sid = card.id.replace('stop-', '');
+    const fi  = card.querySelectorAll('.stop-body .field input');
+    const patients = [];
+    card.querySelectorAll(`#patients-${sid} tr`).forEach(tr => {
+      const ins = tr.querySelectorAll('input');
+      const sel = tr.querySelector('select');
+      patients.push({ nome: ins[0]?.value||'', tel: ins[1]?.value||'', status: sel?.value||'' });
+    });
+    stopsData.push({
+      time: card.querySelector('.stop-time')?.value||'',
+      city: card.querySelector('.stop-city')?.value||'',
+      status: card.querySelector('.stop-status')?.value||'',
+      endereco: fi[0]?.value||'', retorno: fi[1]?.value||'', obs: fi[2]?.value||'',
+      patients
+    });
+  });
+  return { meta, stops: stopsData };
+}
+
+function restoreData(data) {
+  document.getElementById('stop-list').innerHTML = '';
+  stops = []; stopCounter = 0;
+  if (data.meta) {
+    const m = data.meta;
+    document.getElementById('meta-data').value      = m.data||'';
+    document.getElementById('meta-rota').value      = m.rota||'';
+    document.getElementById('meta-motorista').value = m.motorista||'';
+    document.getElementById('meta-veiculo').value   = m.veiculo||'';
+    document.getElementById('meta-cap').value       = m.capacidade||'';
+    document.getElementById('meta-resp').value      = m.responsavel||'';
+    document.getElementById('obs-geral').value      = m.obsGeral||'';
+    document.getElementById('badge-label').textContent = m.rota || 'Rota 01';
+  }
+  if (data.stops && data.stops.length > 0) {
+    data.stops.forEach(s => {
+      const sid = addStop({ time: s.time, city: s.city }, true);
+      const card = document.getElementById(`stop-${sid}`);
+      if (!card) return;
+      const sel = card.querySelector('.stop-status'); if (sel) sel.value = s.status||'';
+      const fi  = card.querySelectorAll('.stop-body .field input');
+      if (fi[0]) fi[0].value = s.endereco||'';
+      if (fi[1]) fi[1].value = s.retorno||'';
+      if (fi[2]) fi[2].value = s.obs||'';
+      (s.patients||[]).forEach(p => {
+        const tr = addPatientRow(sid);
+        const ins = tr.querySelectorAll('input');
+        const psel = tr.querySelector('select');
+        if (ins[0]) ins[0].value = p.nome||'';
+        if (ins[1]) ins[1].value = p.tel||'';
+        if (psel)   psel.value   = p.status||'';
+      });
+    });
+  } else { initDefault(); }
+  updateTotals();
+}
+
+// ── STOPS ──
+const COLORS = ['c1','c2','c3','c4','c5','c6'];
+const DEFAULT_STOPS = [
+  { time:"04:30", city:"Ribeira do Pombal" },
+  { time:"04:50", city:"Cipó / Ribeira do Amparo" },
+  { time:"05:20", city:"Nova Soure" },
+  { time:"05:40", city:"Olindina" },
+];
+let stops = [], stopCounter = 0;
+
+function initDefault() {
+  document.getElementById('stop-list').innerHTML = '';
+  stops = []; stopCounter = 0;
+  DEFAULT_STOPS.forEach(s => addStop(s, true));
+  const d = document.getElementById('meta-data');
+  if (d && !d.value) d.value = new Date().toISOString().slice(0,10);
+}
+
+function addStop(data={}, silent=false) {
+  stopCounter++;
+  const id = stopCounter;
+  stops.push({ id, colorClass: COLORS[(id-1) % COLORS.length], patients:[], ...data });
+  renderStop(id, data);
+  updateTotals();
+  if (!silent) scheduleSave();
+  return id;
+}
+
+function renderStop(id, data={}) {
+  const cc  = COLORS[(id-1) % COLORS.length];
+  const div = document.createElement('div');
+  div.className = 'stop-card'; div.id = `stop-${id}`;
+  div.innerHTML = `
+    <div class="stop-header" onclick="toggleStop(${id})">
+      <div class="stop-num ${cc}">${id}</div>
+      <div class="stop-meta-inline">
+        <div class="stop-time-wrap">
+          <i class="ti ti-clock"></i>
+          <input class="stop-time" type="text" placeholder="00:00" value="${data.time||''}" maxlength="5"
+            onclick="event.stopPropagation()" oninput="scheduleSave()" />
+        </div>
+        <input class="stop-city" type="text" placeholder="Município" value="${data.city||''}"
+          onclick="event.stopPropagation()" oninput="updateTotals();scheduleSave()" />
+      </div>
+      <select class="stop-status" onclick="event.stopPropagation()" onchange="scheduleSave()">
+        <option value="">— Status —</option>
+        <option value="ok">✅ Confirmado</option>
+        <option value="aguard">⏳ Aguardando</option>
+        <option value="canc">❌ Cancelado</option>
+      </select>
+      <button class="remove-stop-btn" title="Remover parada" onclick="event.stopPropagation();removeStop(${id})">
+        <i class="ti ti-trash"></i>
+      </button>
+      <button class="toggle-btn open" id="toggle-${id}">
+        <i class="ti ti-chevron-up"></i>
+      </button>
+    </div>
+    <div class="stop-body" id="body-${id}">
+      <div class="field-row single">
+        <div class="field">
+          <label>Ponto de referência / Endereço</label>
+          <input type="text" placeholder="Ex: Em frente ao Banco do Brasil, Rua XV de Novembro, 120" oninput="scheduleSave()" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Horário de retorno</label><input type="text" placeholder="Horário previsto de retorno" oninput="scheduleSave()" /></div>
+        <div class="field"><label>Observações da parada</label><input type="text" placeholder="Intercorrências, ajustes de rota, etc." oninput="scheduleSave()" /></div>
+      </div>
+      <div style="margin-top:4px;">
+        <div class="patient-label">
+          <span><i class="ti ti-users" style="font-size:13px;vertical-align:-1px;margin-right:4px;"></i>Pacientes nesta parada</span>
+          <button class="add-patient-btn" onclick="addPatient(${id})"><i class="ti ti-user-plus" style="font-size:12px"></i> Adicionar paciente</button>
+        </div>
+        <div class="patient-table-wrap">
+          <table class="patient-table">
+            <thead><tr>
+              <th style="width:32px">#</th>
+              <th>Nome completo do paciente</th>
+              <th style="width:160px">Telefone</th>
+              <th style="width:90px">Compareceu</th>
+              <th style="width:36px"></th>
+            </tr></thead>
+            <tbody id="patients-${id}"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('stop-list').appendChild(div);
+}
+
+function addPatientRow(stopId) {
+  const tbody = document.getElementById(`patients-${stopId}`);
+  const idx   = tbody.querySelectorAll('tr').length + 1;
+  const tr    = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="color:var(--gray-500);font-size:11px;font-weight:600;text-align:center;">${idx}</td>
+    <td><input type="text" placeholder="Nome completo" oninput="updateTotals();scheduleSave()" /></td>
+    <td><input type="text" placeholder="(00) 00000-0000" oninput="scheduleSave()" /></td>
+    <td>
+      <select onchange="scheduleSave()" style="border:1px solid var(--gray-300);border-radius:4px;padding:3px 6px;font-size:12px;background:var(--white);outline:none;width:100%;font-family:var(--font-body);">
+        <option value="">—</option>
+        <option value="sim">✅ Sim</option>
+        <option value="nao">❌ Não</option>
+        <option value="just">📋 Justificado</option>
+      </select>
+    </td>
+    <td><button class="del-patient" onclick="this.closest('tr').remove();updateTotals();scheduleSave()"><i class="ti ti-x"></i></button></td>`;
+  tbody.appendChild(tr);
+  updateTotals();
+  return tr;
+}
+
+function addPatient(stopId) { addPatientRow(stopId); }
+
+function removeStop(id) {
+  if (!confirm('Remover esta parada e todos os pacientes?')) return;
+  const el = document.getElementById(`stop-${id}`);
+  if (el) el.remove();
+  stops = stops.filter(s => s.id !== id);
+  updateTotals(); scheduleSave();
+}
+
+function toggleStop(id) {
+  const body = document.getElementById(`body-${id}`);
+  const btn  = document.getElementById(`toggle-${id}`);
+  body.classList.toggle('hidden');
+  btn.classList.toggle('open');
+}
+
+function updateTotals() {
+  const stopEl = document.getElementById('total-stops');
+  if (stopEl) stopEl.textContent = document.querySelectorAll('.stop-card').length;
+  let t = 0;
+  document.querySelectorAll('[id^="patients-"]').forEach(b => { t += b.querySelectorAll('tr').length; });
+  const patEl = document.getElementById('total-patients');
+  if (patEl) patEl.textContent = t;
+}
+
+function formatCPF(v) {
+  v = v.replace(/\D/g,'').slice(0,11);
+  if (v.length<=3) return v;
+  if (v.length<=6) return v.replace(/(\d{3})(\d+)/,'$1.$2');
+  if (v.length<=9) return v.replace(/(\d{3})(\d{3})(\d+)/,'$1.$2.$3');
+  return v.replace(/(\d{3})(\d{3})(\d{3})(\d+)/,'$1.$2.$3-$4');
+}
+function cpfKeyup(el) { el.value = formatCPF(el.value); }
+
+// ── UTILS ──
+function showToast(msg, isError=false) {
+  const t   = document.getElementById('toast');
+  const ico = document.getElementById('toast-icon');
+  document.getElementById('toast-msg').textContent = msg;
+  ico.className = isError ? 'ti ti-alert-circle' : 'ti ti-circle-check';
+  ico.style.color = isError ? '#F87171' : '#4ADE80';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function printPage() { window.print(); }
+
+function copyData() {
+  let txt = '=== HOSPITAL DE AMOR INTERESTADUAL — LAGARTO-SE ===\nRota Logística de Pacientes\n\n';
+  const d   = document.getElementById('meta-data').value;
+  const mot = document.getElementById('meta-motorista').value;
+  const vei = document.getElementById('meta-veiculo').value;
+  if (d)   txt += `Data: ${d}\n`;
+  if (mot) txt += `Motorista: ${mot}\n`;
+  if (vei) txt += `Veículo: ${vei}\n`;
+  txt += '\n';
+  document.querySelectorAll('.stop-card').forEach((card,si) => {
+    const time = card.querySelector('.stop-time')?.value||'';
+    const city = card.querySelector('.stop-city')?.value||'';
+    txt += `── Parada ${si+1}: ${city} (${time})\n`;
+    const sid = card.id.replace('stop-','');
+    card.querySelectorAll(`#patients-${sid} tr`).forEach((r,pi) => {
+      const ins = r.querySelectorAll('input');
+      txt += `   ${pi+1}. ${ins[0]?.value||'—'} | Tel: ${ins[1]?.value||'—'}\n`;
+    });
+    txt += '\n';
+  });
+  const obs = document.getElementById('obs-geral').value;
+  if (obs) txt += `Observações gerais:\n${obs}\n`;
+  navigator.clipboard.writeText(txt)
+    .then(()=>showToast('Dados copiados para a área de transferência'))
+    .catch(()=>alert('Use Ctrl+A, Ctrl+C para copiar manualmente.'));
+}
+
+function clearAll() {
+  if (!confirm('Limpar todos os dados preenchidos?')) return;
+  document.querySelectorAll('.meta-section input, .meta-section select').forEach(el=>el.value='');
+  document.getElementById('obs-geral').value='';
+  document.getElementById('stop-list').innerHTML='';
+  stops=[]; stopCounter=0;
+  document.getElementById('badge-label').textContent='Rota 01';
+  DEFAULT_STOPS.forEach(s=>addStop(s,true));
+  scheduleSave();
+}
+</script>
+</body>
+</html>
